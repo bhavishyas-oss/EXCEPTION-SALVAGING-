@@ -225,7 +225,7 @@ tbody tr.combo td:first-child{box-shadow:inset 4px 0 0 var(--combo)}
       </div>
       <div class="drop-text">
         <strong>Drop the Exception Salvaging Base file here</strong>
-        <span>Sheet EXCEPTION BASE: awb_number, Product Description, Product Category, DC Liability, ageing (CENTRAL AGEING / MAX AGEING / AGEING), pendency (CENTRAL PENDENCY / PENDENCY TYPE / Loss Bucket Tagging), bucket (CENTRAL BUCKET / Central Pivot / Loss Bucket Sub Tagging), FILE TYPE optional. Other columns are ignored. Sheet COMBO BASE: awb_number, Product Description, product_categories, DC Liability</span>
+        <span>Sheet EXCEPTION BASE: awb_number, Product Description, Product Category, DC Liability, ageing (CENTRAL AGEING / MAX AGEING / AGEING), pendency (CENTRAL PENDENCY / PENDENCY TYPE / Loss Bucket Tagging), bucket (CENTRAL BUCKET / Central Pivot / Loss Bucket Sub Tagging), FILE TYPE optional. Other columns are ignored. Sheet COMBO BASE: awb_number, product description (Product Description / product_names), product_categories and DC Liability optional</span>
       </div>
       <button class="btn btn-primary" id="uploadBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/></svg>
@@ -336,8 +336,8 @@ function engineMain(ctx){
     ['CENTRAL PENDENCY','CENTAL PENDENCY','PENDENCY TYPE','Loss Bucket Tagging'],
     ['CENTRAL BUCKET','Central Pivot','Loss Bucket Sub Tagging']];
   var EX_REQ=[1,1,1,1,1,0,1,1];
-  var CB_SPEC=[['Product Description'],['product_categories','Product Category','product_category'],['awb_number','Awb_number'],['DC Liability','DC liability'],null,null,null,null];
-  var CB_REQ=[1,0,1,1,0,0,0,0];
+  var CB_SPEC=[['Product Description','product_names','product_name'],['product_categories','Product Category','product_category'],['awb_number'],['DC Liability'],null,null,null,null];
+  var CB_REQ=[1,0,1,0,0,0,0,0];
   var DEDUPE=[false,true,true,true,true,true,true,true];
   var MAX_BYTES=350*1024*1024;
   function Fail(code,msg,extra){this.code=code;this.userMsg=msg||null;this.extra=extra||null;}
@@ -956,7 +956,9 @@ function engineMain(ctx){
           pend=fromCombo&&ro===o?'':val(DB,R[ro+6]),bucket=fromCombo&&ro===o?'':val(DB,R[ro+7]);
       var combo=a>=0&&C.isCombo[a]===1;
       var items=a>=0?Math.max(C.cbCnt[a],C.exCnt[a]):0;
-      rows.push([val(DB,R[o]),val(DB,R[o+1]),val(DB,R[o+2]),val(DB,R[o+3]),ageing,ftype,pend,bucket,
+      /* Combo Base without DC Liability: use the same AWB's DC from the Exception Base */
+      var dcl=val(DB,R[o+3]);if(fromCombo&&dcl===''&&ro!==o)dcl=val(DB,R[ro+3]);
+      rows.push([val(DB,R[o]),val(DB,R[o+1]),val(DB,R[o+2]),dcl,ageing,ftype,pend,bucket,
                  {combo:combo,items:items,src:fromCombo?'combo':'exception',inEx:a>=0&&C.exRow[a]>0}]);
     }
     return {type:'page',page:page,pages:pages,pageSize:size,total:total,start:s,rows:rows};
