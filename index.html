@@ -70,7 +70,8 @@ button,input,select{font:inherit;color:inherit}
 .unit-tag{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 12px;white-space:nowrap}
 
 /* Layout */
-.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:22px 48px;display:grid;gap:18px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:22px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.wrap>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px}
 .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -149,7 +150,7 @@ td.awb.lead{font-weight:700;font-size:13px}
 .empty strong{display:block;font-size:16px;margin-bottom:4px}
 .empty span{color:var(--muted);font-size:13px}
 .table-wrap{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:min(68vh,720px);background:var(--card)}
-table{width:100%;min-width:1320px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+table{width:100%;min-width:1440px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 thead th{position:sticky;top:0;z-index:2;background:var(--ink);color:var(--card);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-align:center;padding:12px 10px;border-right:1px solid rgba(255,255,255,.14)}
 thead th:last-child{border-right:0}
 tbody td{padding:10px 12px;border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2);vertical-align:middle;text-align:center;font-size:13.5px;overflow-wrap:anywhere}
@@ -163,7 +164,7 @@ td.cat{color:var(--ink-2)}
 .pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--red-tint);color:var(--red);border:1px solid var(--red-line);text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
 .blank{color:var(--muted)}
 mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
-col.c-desc{width:24%} col.c-cat{width:11%} col.c-awb{width:12%} col.c-dc{width:10%} col.c-age{width:6%} col.c-type{width:7%} col.c-pend{width:10%} col.c-bkt{width:11%} col.c-rem{width:9%}
+col.c-desc{width:22%} col.c-cat{width:10%} col.c-pv{width:7%} col.c-awb{width:11%} col.c-dc{width:10%} col.c-age{width:6%} col.c-type{width:6%} col.c-pend{width:9%} col.c-bkt{width:10%} col.c-rem{width:9%}
 tbody tr.combo td{background:var(--combo-row)}
 tbody tr.combo:nth-child(even) td{background:var(--combo-row-2)}
 tbody tr.combo td:first-child{box-shadow:inset 4px 0 0 var(--combo)}
@@ -225,7 +226,7 @@ tbody tr.combo td:first-child{box-shadow:inset 4px 0 0 var(--combo)}
       </div>
       <div class="drop-text">
         <strong>Drop the Exception Salvaging Base file here</strong>
-        <span>Sheet EXCEPTION BASE: awb_number, Product Description, Product Category, DC Liability, ageing (CENTRAL AGEING / MAX AGEING / AGEING), pendency (CENTRAL PENDENCY / PENDENCY TYPE / Loss Bucket Tagging), bucket (CENTRAL BUCKET / Central Pivot / Loss Bucket Sub Tagging), FILE TYPE optional. Other columns are ignored. Sheet COMBO BASE: awb_number, product description (Product Description / product_names), product_categories and DC Liability optional</span>
+        <span>Sheet EXCEPTION BASE: awb_number, Product Description, Product Category, DC Liability, ageing (CENTRAL AGEING / MAX AGEING / AGEING), pendency (CENTRAL PENDENCY / PENDENCY TYPE / Loss Bucket Tagging), bucket (CENTRAL BUCKET / Central Pivot / Loss Bucket Sub Tagging), FILE TYPE and PRODUCT VALUE optional. Other columns are ignored. Sheet COMBO BASE: awb_number, product description (Product Description / product_names), product_categories, product_value and DC Liability optional</span>
       </div>
       <button class="btn btn-primary" id="uploadBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/></svg>
@@ -296,9 +297,9 @@ tbody tr.combo td:first-child{box-shadow:inset 4px 0 0 var(--combo)}
       <div class="legend"><span><i></i>Combo shipment: one AWB mapped to multiple product descriptions</span></div>
       <div class="table-wrap" id="tableWrap">
         <table>
-          <colgroup id="cols"><col class="c-desc"><col class="c-cat"><col class="c-awb"><col class="c-dc"><col class="c-age"><col class="c-type"><col class="c-pend"><col class="c-bkt"><col class="c-rem"></colgroup>
+          <colgroup id="cols"><col class="c-desc"><col class="c-cat"><col class="c-pv"><col class="c-awb"><col class="c-dc"><col class="c-age"><col class="c-type"><col class="c-pend"><col class="c-bkt"><col class="c-rem"></colgroup>
           <thead><tr id="headRow">
-            <th scope="col">Product Description</th><th scope="col">Product Category</th><th scope="col">AWB Number</th>
+            <th scope="col">Product Description</th><th scope="col">Product Category</th><th scope="col">Product Value</th><th scope="col">AWB Number</th>
             <th scope="col">DC Liability</th><th scope="col">Ageing</th><th scope="col">File Type</th>
             <th scope="col">Central Pendency</th><th scope="col">Central Bucket</th><th scope="col">Combo Remarks</th>
           </tr></thead>
@@ -329,16 +330,17 @@ function engineMain(ctx){
   'use strict';
   /* Slots: 0 desc, 1 category, 2 awb, 3 DC, 4 ageing, 5 file type, 6 central pendency, 7 central bucket.
      Each slot lists the accepted header names (first = name shown in errors). */
-  var NS=8;
+  var NS=9;
   var EX_SPEC=[['Product Description'],['Product Category'],['awb_number'],['DC Liability'],
     ['CENTRAL AGEING','MAX AGEING','AGEING'],
     ['FILE TYPE'],
     ['CENTRAL PENDENCY','CENTAL PENDENCY','PENDENCY TYPE','Loss Bucket Tagging'],
-    ['CENTRAL BUCKET','Central Pivot','Loss Bucket Sub Tagging']];
-  var EX_REQ=[1,1,1,1,1,0,1,1];
-  var CB_SPEC=[['Product Description','product_names','product_name'],['product_categories','Product Category','product_category'],['awb_number'],['DC Liability'],null,null,null,null];
-  var CB_REQ=[1,0,1,0,0,0,0,0];
-  var DEDUPE=[false,true,true,true,true,true,true,true];
+    ['CENTRAL BUCKET','Central Pivot','Loss Bucket Sub Tagging'],
+    ['PRODUCT VALUE']];
+  var EX_REQ=[1,1,1,1,1,0,1,1,0];
+  var CB_SPEC=[['Product Description','product_names','product_name'],['product_categories','Product Category','product_category'],['awb_number'],['DC Liability'],null,null,null,null,['PRODUCT VALUE']];
+  var CB_REQ=[1,0,1,0,0,0,0,0,0];
+  var DEDUPE=[false,true,true,true,true,true,true,true,true];
   var MAX_BYTES=350*1024*1024;
   function Fail(code,msg,extra){this.code=code;this.userMsg=msg||null;this.extra=extra||null;}
   var DB=null, lastRows=null, lastProg=0;
@@ -942,6 +944,8 @@ function engineMain(ctx){
     out.exHits=exHits;out.cbHits=cbHits;out.comboHits=comboHits;
     return out;
   }
+  /* Show stored Excel numbers the way Excel displays them (15 significant digits): 1251.1199999999999 -> 1251.12 */
+  function xlNum(v){return /^-?\d+\.\d{12,}$/.test(v)?String(Number(Number(v).toPrecision(15))):v;}
   function getPage(page,size){
     if(!DB||!lastRows)throw new Fail('NO_FILE');
     size=Math.max(10,Math.min(1000,size|0||100));
@@ -958,8 +962,10 @@ function engineMain(ctx){
       var items=a>=0?Math.max(C.cbCnt[a],C.exCnt[a]):0;
       /* Combo Base without DC Liability: use the same AWB's DC from the Exception Base */
       var dcl=val(DB,R[o+3]);if(fromCombo&&dcl===''&&ro!==o)dcl=val(DB,R[ro+3]);
+      var pval=val(DB,R[o+8]);if(fromCombo&&pval===''&&ro!==o)pval=val(DB,R[ro+8]);
+      pval=xlNum(pval);ageing=xlNum(ageing);
       rows.push([val(DB,R[o]),val(DB,R[o+1]),val(DB,R[o+2]),dcl,ageing,ftype,pend,bucket,
-                 {combo:combo,items:items,src:fromCombo?'combo':'exception',inEx:a>=0&&C.exRow[a]>0}]);
+                 {combo:combo,items:items,src:fromCombo?'combo':'exception',inEx:a>=0&&C.exRow[a]>0},pval]);
     }
     return {type:'page',page:page,pages:pages,pageSize:size,total:total,start:s,rows:rows};
   }
@@ -1139,10 +1145,10 @@ function engineMain(ctx){
     engine.send({type:'awb',query:q,pageSize:pageSize()});
   }
   var COLS={
-    desc:{cols:['desc','cat','awb','dc','age','type','pend','bkt','rem'],
-          head:['Product Description','Product Category','AWB Number','DC Liability','Ageing','File Type','Central Pendency','Central Bucket','Combo Remarks']},
-    awb:{cols:['awb','desc','cat','dc','age','type','pend','bkt','rem'],
-          head:['AWB Number','Product Description','Product Category','DC Liability','Ageing','File Type','Central Pendency','Central Bucket','Combo Remarks']}
+    desc:{cols:['desc','cat','pv','awb','dc','age','type','pend','bkt','rem'],
+          head:['Product Description','Product Category','Product Value','AWB Number','DC Liability','Ageing','File Type','Central Pendency','Central Bucket','Combo Remarks']},
+    awb:{cols:['awb','desc','cat','pv','dc','age','type','pend','bkt','rem'],
+          head:['AWB Number','Product Description','Product Category','Product Value','DC Liability','Ageing','File Type','Central Pendency','Central Bucket','Combo Remarks']}
   };
   var shownKind=null;
   function setColumns(kind){
@@ -1199,7 +1205,7 @@ function engineMain(ctx){
       var r=m.rows[i],x=r[8];
       var descTd='<td class="desc">'+(r[0]===''?'<span class="blank">—</span>':highlight(r[0]))+'</td>';
       html[i]='<tr'+(x.combo?' class="combo"':'')+'>'+
-        (shownKind==='awb'?cell(r[2],'awb lead')+descTd+cell(r[1],'cat'):descTd+cell(r[1],'cat')+cell(r[2],'awb'))+
+        (shownKind==='awb'?cell(r[2],'awb lead')+descTd+cell(r[1],'cat')+cell(r[9],'num'):descTd+cell(r[1],'cat')+cell(r[9],'num')+cell(r[2],'awb'))+
         cell(r[3])+cell(r[4],'num')+
         '<td>'+(r[5]===''?'':'<span class="pill">'+esc(r[5])+'</span>')+'</td>'+
         '<td>'+(r[6]===''?'<span class="blank">—</span>':'<span class="pend">'+esc(r[6])+'</span>')+'</td>'+
