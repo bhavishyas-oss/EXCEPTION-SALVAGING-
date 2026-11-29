@@ -126,6 +126,9 @@ button,input,select{font:inherit;color:inherit}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1 1 240px;min-width:0;max-width:340px}
 .fl-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .fl{position:relative}
+.fl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+.fl-clr{appearance:none;border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:4px;color:var(--red);font-size:12px;font-weight:700;cursor:pointer}
+.fl-clr:hover{text-decoration:underline}
 .dd-btn{width:100%;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left}
 .dd-btn:hover:not(:disabled){border-color:var(--ink-2)}
 .dd-btn:disabled{opacity:.55;cursor:not-allowed}
@@ -1194,7 +1197,9 @@ function engineMain(ctx){
   var funnel='<svg class="dd-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
   function buildFilter(k){
     var F=FILT[k],root=$(F.el),id='dd'+k;
-    root.innerHTML='<span class="fl-label" id="'+id+'Lbl">'+F.label+'</span>'+
+    root.innerHTML='<div class="fl-top"><span class="fl-label" id="'+id+'Lbl">'+F.label+'</span>'+
+      '<button type="button" class="fl-clr" id="'+id+'Clr" aria-label="Clear '+F.label+' filter" hidden>'+
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear filter</button></div>'+
       '<button type="button" class="dd-btn" id="'+id+'Btn" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="'+id+'Lbl '+id+'Btn" disabled><span class="dd-val">'+F.all+'</span>'+chevron+'</button>'+
       '<div class="dd-panel" id="'+id+'Panel" role="dialog" aria-label="Filter '+F.label+'" hidden>'+
         '<input class="dd-search" type="search" placeholder="Search '+F.label+'" aria-label="Search '+F.label+'" autocomplete="off" spellcheck="false">'+
@@ -1203,7 +1208,8 @@ function engineMain(ctx){
         '<div class="dd-foot"><button type="button" class="dd-clear">Clear filter</button><button type="button" class="btn btn-ghost dd-cancel">Cancel</button><button type="button" class="btn btn-primary dd-ok">OK</button></div>'+
       '</div>';
     var btn=root.querySelector('.dd-btn'),panel=root.querySelector('.dd-panel'),search=root.querySelector('.dd-search'),list=root.querySelector('.dd-list'),allcb=root.querySelector('.dd-allcb');
-    F.btn=btn;F.panel=panel;F.search=search;F.list=list;F.allcb=allcb;
+    F.btn=btn;F.panel=panel;F.search=search;F.list=list;F.allcb=allcb;F.clr=root.querySelector('.fl-clr');
+    F.clr.addEventListener('click',function(){if(openFilter===k)closeFilter(false);F.sel=null;renderBtn(k);F.btn.focus();rerunWithFilters();});
     btn.addEventListener('click',function(){if(openFilter===k)closeFilter(false);else openFilterPanel(k);});
     search.addEventListener('input',function(){F.q=search.value.trim().toLowerCase();if(F.q)F.sdraft=null;renderList(k);});
     search.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyFilter(k);}else if(e.key==='Escape'){e.preventDefault();closeFilter(true);}});
@@ -1275,6 +1281,7 @@ function engineMain(ctx){
     }
     F.btn.querySelector('.dd-val').textContent=txt;
     F.btn.classList.toggle('on',!!F.sel);
+    F.clr.hidden=!F.sel;
     F.btn.title=F.sel&&F.sel.size>1?selectedValues(k).slice(0,25).join(', ')+(F.sel.size>25?' …':''):'';
   }
   function selectedValues(k){var F=FILT[k];return F.sel?F.items.filter(function(x){return F.sel.has(x.k);}).map(function(x){return x.v;}):[];}
@@ -1284,7 +1291,7 @@ function engineMain(ctx){
       F.items=((opts&&opts[k])||[]).map(function(x){return {v:x[0],c:x[1],k:fkeyUi(x[0])};});
       F.sel=null;F.btn.disabled=!F.items.length;
       F.btn.querySelector('.dd-val').textContent=F.items.length?F.all:'No '+F.label+' column in this file';
-      F.btn.classList.remove('on');F.btn.title='';
+      F.btn.classList.remove('on');F.btn.title='';F.clr.hidden=true;
     });
   }
   function activeFilters(){
